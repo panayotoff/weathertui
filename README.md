@@ -1,4 +1,4 @@
-# weathertui
+# bweather
 
 Terminal weather dashboard CLI built with [Ink](https://github.com/vadimdemedes/ink).
 Shows today + next days forecast in a compact panel layout.
@@ -6,17 +6,17 @@ Shows today + next days forecast in a compact panel layout.
 ## Global install
 
 ```bash
-npm i -g weathertui
+npm i -g bweather
 # or
-bun add -g weathertui
+bun add -g bweather
 # or
-yarn global add weathertui
+yarn global add bweather
 ```
 
 ## Usage
 
 ```bash
-weathertui sofia
+bweather sofia
 ```
 
 If location is omitted, default is `New York`.

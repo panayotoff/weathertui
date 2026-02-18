@@ -1,10 +1,10 @@
 {
-  "name": "weathertui",
+  "name": "bweather",
   "version": "1.0.0",
   "description": "Terminal weather dashboard CLI built with Ink",
   "main": "src/index.js",
   "bin": {
-    "weathertui": "src/index.js"
+    "bweather": "src/index.js"
   },
   "preferGlobal": true,
   "files": [
@@ -28,13 +28,13 @@
   ],
   "author": "panayotoff",
   "license": "MIT",
-  "homepage": "https://panayotoff.github.io/weathertui",
+  "homepage": "https://panayotoff.github.io/bweather",
   "repository": {
     "type": "git",
-    "url": "https://github.com/panayotoff/weathertui.git"
+    "url": "https://github.com/panayotoff/bweather.git"
   },
   "bugs": {
-    "url": "https://github.com/panayotoff/weathertui/issues"
+    "url": "https://github.com/panayotoff/bweather/issues"
   },
   "engines": {
     "node": ">=20"

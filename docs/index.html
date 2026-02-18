@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>WeatherTUI</title>
+    <title>bweather</title>
     <style>
       :root {
         --bg-0: #071216;
@@ -147,22 +147,22 @@
   <body>
     <main class="page">
       <div class="top">
-        <h1 class="title">WeatherTUI / terminal weather dashboard</h1>
-        <a class="btn" href="https://github.com/panayotoff/weathertui" target="_blank" rel="noreferrer">GitHub Repo</a>
+        <h1 class="title">bweather / terminal weather dashboard</h1>
+        <a class="btn" href="https://github.com/panayotoff/bweather" target="_blank" rel="noreferrer">GitHub Repo</a>
       </div>
       <div class="subhead">Demo</div>
 
-      <section class="terminal" aria-label="weathertui preview">
+      <section class="terminal" aria-label="bweather preview">
         <div class="bar">
           <div class="dots"><span></span><span></span><span></span></div>
-          <div id="window-title">weathertui sofia</div>
+          <div id="window-title">bweather sofia</div>
         </div>
         <div class="screen">
-          <div class="line accent" id="header">weathertui :: 16:45:02 :: Sofia, Sofia-City, Bulgaria</div>
+          <div class="line accent" id="header">bweather :: 16:45:02 :: Sofia, Sofia-City, Bulgaria</div>
           <div id="tui-lines"></div>
           <div class="line muted">l edit location | r refresh | q quit</div>
           <div class="line"></div>
-          <div class="line prompt"><span class="warn">$</span> npm i -g weathertui  &&  weathertui tokyo</div>
+          <div class="line prompt"><span class="warn">$</span> npm i -g bweather  &&  bweather tokyo</div>
         </div>
       </section>
 
@@ -263,8 +263,8 @@
           hour12: true
         });
         const city = currentLocation();
-        header.textContent = `weathertui :: ${time} :: ${city.label}`;
-        windowTitle.textContent = `weathertui ${city.slug}`;
+        header.textContent = `bweather :: ${time} :: ${city.label}`;
+        windowTitle.textContent = `bweather ${city.slug}`;
       };
 
       const render = () => {

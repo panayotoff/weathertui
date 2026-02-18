@@ -283,7 +283,7 @@ const App = ({initialLocation}) => {
     return h(
       Box,
       {flexDirection: 'column'},
-      h(Text, {color: 'cyanBright'}, `weathertui :: ${formatClock(now)} :: ${title}`),
+      h(Text, {color: 'cyanBright'}, `bweather :: ${formatClock(now)} :: ${title}`),
       h(Panel, {
         title: 'LOCATION INPUT',
         width: Math.max(50, columns)
@@ -295,7 +295,7 @@ const App = ({initialLocation}) => {
     return h(
       Box,
       {flexDirection: 'column'},
-      h(Text, {color: 'cyanBright'}, `weathertui :: ${formatClock(now)} :: ${title}`),
+      h(Text, {color: 'cyanBright'}, `bweather :: ${formatClock(now)} :: ${title}`),
       h(Panel, {
         title: 'STATUS',
         width: Math.max(50, columns)
@@ -307,7 +307,7 @@ const App = ({initialLocation}) => {
     return h(
       Box,
       {flexDirection: 'column'},
-      h(Text, {color: 'cyanBright'}, `weathertui :: ${formatClock(now)} :: ${title}`),
+      h(Text, {color: 'cyanBright'}, `bweather :: ${formatClock(now)} :: ${title}`),
       h(Panel, {
         title: 'ERROR',
         width: Math.max(50, columns)
@@ -318,7 +318,7 @@ const App = ({initialLocation}) => {
   return h(
     Box,
     {flexDirection: 'column'},
-    h(Text, {color: 'cyanBright'}, `weathertui :: ${formatClock(now)} :: ${title}`),
+    h(Text, {color: 'cyanBright'}, `bweather :: ${formatClock(now)} :: ${title}`),
     h(
       Box,
       {flexDirection: 'row', gap: 1},

@@ -16,8 +16,8 @@ if (!fs.existsSync(cliPath)) fail('src/index.js is missing');
 
 const pkg = JSON.parse(fs.readFileSync(pkgPath, 'utf8'));
 
-if (!pkg.bin || pkg.bin.weathertui !== 'src/index.js') {
-  fail('bin.weathertui must point to src/index.js');
+if (!pkg.bin || pkg.bin.bweather !== 'src/index.js') {
+  fail('bin.bweather must point to src/index.js');
 }
 
 const cliSource = fs.readFileSync(cliPath, 'utf8');
