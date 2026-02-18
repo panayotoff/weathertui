@@ -1,0 +1,46 @@
+{
+  "name": "weathertui",
+  "version": "1.0.0",
+  "description": "Terminal weather dashboard CLI built with Ink",
+  "main": "src/index.js",
+  "bin": {
+    "weathertui": "src/index.js"
+  },
+  "preferGlobal": true,
+  "files": [
+    "src",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "test": "node scripts/smoke.js",
+    "prepublishOnly": "npm test && npm pack --dry-run",
+    "release": "npm publish --access public",
+    "start": "node src/index.js",
+    "start:sample": "node src/index.js \"New York\"",
+    "hot": "node src/index.js \"Sofia\""
+  },
+  "keywords": [
+    "tui",
+    "weather",
+    "ink",
+    "cli"
+  ],
+  "author": "panayotoff",
+  "license": "MIT",
+  "homepage": "https://panayotoff.github.io/weathertui",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/panayotoff/weathertui.git"
+  },
+  "bugs": {
+    "url": "https://github.com/panayotoff/weathertui/issues"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "ink": "^3.2.0",
+    "react": "^17.0.2"
+  }
+}

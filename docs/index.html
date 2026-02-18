@@ -1,0 +1,379 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>WeatherTUI</title>
+    <style>
+      :root {
+        --bg-0: #071216;
+        --bg-1: #0d1a1f;
+        --panel: #07171c;
+        --line: #1f505f;
+        --text: #d3f6ff;
+        --muted: #7fa8b5;
+        --accent: #5ef0c3;
+        --warn: #f5d46f;
+      }
+
+      * { box-sizing: border-box; }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        color: var(--text);
+        font-family: "SF Mono", Menlo, monospace;
+        background:
+          radial-gradient(1200px 700px at 15% -10%, #14404a 0%, transparent 55%),
+          radial-gradient(1000px 650px at 110% 110%, #1b3040 0%, transparent 60%),
+          linear-gradient(180deg, var(--bg-1), var(--bg-0));
+        display: grid;
+        place-items: center;
+        padding: 24px;
+      }
+
+      .page {
+        width: min(1280px, 100%);
+        display: grid;
+        gap: 16px;
+      }
+
+      .top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+      }
+
+      .title {
+        font-size: clamp(1.1rem, 2vw, 1.5rem);
+        letter-spacing: 0.08em;
+        color: var(--accent);
+        margin: 0;
+      }
+
+      .btn {
+        border: 1px solid var(--line);
+        background: #0b232b;
+        color: var(--text);
+        text-decoration: none;
+        padding: 9px 12px;
+        border-radius: 8px;
+        font-size: 0.88rem;
+      }
+
+      .btn:hover { border-color: var(--accent); color: var(--accent); }
+
+      .terminal {
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        background: linear-gradient(180deg, #07171c, #061318);
+        box-shadow: 0 18px 50px rgba(0, 0, 0, 0.45);
+        overflow: hidden;
+      }
+
+      .bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        border-bottom: 1px solid var(--line);
+        background: #091e25;
+        padding: 9px 12px;
+        font-size: 0.8rem;
+        color: var(--muted);
+      }
+
+      .dots { display: flex; gap: 6px; }
+      .dots span {
+        width: 10px;
+        height: 10px;
+        border-radius: 999px;
+        background: #1f4b57;
+      }
+      .dots span:nth-child(1) { background: #e16869; }
+      .dots span:nth-child(2) { background: #f2b763; }
+      .dots span:nth-child(3) { background: #50cb8b; }
+
+      .screen {
+        padding: 16px;
+        font-size: clamp(13px, 1.25vw, 16px);
+        line-height: 1.22;
+        overflow-x: hidden;
+      }
+
+      .line { white-space: pre; }
+      .box-border { color: #f3f8fb; }
+      .muted { color: var(--muted); }
+      .accent { color: var(--accent); }
+      .active { color: #35e8b4; }
+      .blue { color: #4aa6ff; }
+      .yellow { color: #e9ee49; }
+      .warn { color: var(--warn); }
+
+      .prompt::after {
+        content: "▋";
+        margin-left: 4px;
+        color: var(--accent);
+        animation: blink 1s steps(1) infinite;
+      }
+
+      @keyframes blink {
+        0%, 50% { opacity: 1; }
+        51%, 100% { opacity: 0; }
+      }
+
+      .footer {
+        color: var(--muted);
+        font-size: 0.82rem;
+      }
+
+      .link {
+         color: var(--accent);
+         text-decoration: none; 
+      }
+
+      .subhead {
+        color: var(--muted);
+        font-size: 0.92rem;
+        margin-top: -8px;
+      }
+
+      @media (max-width: 720px) {
+        .top { flex-direction: column; align-items: flex-start; }
+        .screen { padding: 10px; overflow-x: auto; }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="page">
+      <div class="top">
+        <h1 class="title">WeatherTUI / terminal weather dashboard</h1>
+        <a class="btn" href="https://github.com/panayotoff/weathertui" target="_blank" rel="noreferrer">GitHub Repo</a>
+      </div>
+      <div class="subhead">Demo</div>
+
+      <section class="terminal" aria-label="weathertui preview">
+        <div class="bar">
+          <div class="dots"><span></span><span></span><span></span></div>
+          <div id="window-title">weathertui sofia</div>
+        </div>
+        <div class="screen">
+          <div class="line accent" id="header">weathertui :: 16:45:02 :: Sofia, Sofia-City, Bulgaria</div>
+          <div id="tui-lines"></div>
+          <div class="line muted">l edit location | r refresh | q quit</div>
+          <div class="line"></div>
+          <div class="line prompt"><span class="warn">$</span> npm i -g weathertui  &&  weathertui tokyo</div>
+        </div>
+      </section>
+
+      <div class="footer">by <a target="_blank" class="link" href="https://github.com/panayotoff">panayotoff</a></div>
+    </main>
+
+    <script>
+      const header = document.getElementById('header');
+      const windowTitle = document.getElementById('window-title');
+      const tuiLines = document.getElementById('tui-lines');
+      const locations = [
+        { slug: 'new-york', label: 'New York, New York, United States' },
+        { slug: 'sofia', label: 'Sofia, Sofia-City, Bulgaria' },
+        { slug: 'tokyo', label: 'Tokyo, Japan' },
+        { slug: 'seattle', label: 'Seattle, WA, United States' }
+      ];
+      let locationIndex = 0;
+      let selectedDay = 3;
+      let forecast = [];
+
+      const LEFT_WIDTH = 57;
+      const RIGHT_WIDTH = 68;
+      const GAP = ' ';
+      const LEFT_PAD = ' '.repeat(LEFT_WIDTH + GAP.length);
+      const dateFmt = new Intl.DateTimeFormat('en-US', { weekday: 'short', month: 'short', day: '2-digit' });
+
+      const padRight = (value, width) => (value.length >= width ? value.slice(0, width) : value + ' '.repeat(width - value.length));
+      const boxTop = (width) => `┌${'─'.repeat(width - 2)}┐`;
+      const boxBottom = (width) => `└${'─'.repeat(width - 2)}┘`;
+      const boxMid = (width, value) => `│${padRight(value, width - 2)}│`;
+      const titledTop = (width, title) => `┌ ${title} ${'─'.repeat(Math.max(0, width - title.length - 5))}┐`;
+      const escapeHtml = (value) => value
+        .replaceAll('&', '&amp;')
+        .replaceAll('<', '&lt;')
+        .replaceAll('>', '&gt;');
+      const paintBorders = (value) => escapeHtml(value).replace(/[┌┐└┘│─]/g, '<span class="box-border">$&</span>');
+
+      const rainfallBar = (percent, width = 12) => {
+        const filled = Math.max(1, Math.round((percent / 100) * width));
+        return `${'█'.repeat(filled)}${'.'.repeat(width - filled)}`;
+      };
+
+      const sparkline = (values) => {
+        const blocks = '▁▂▃▄▅▆▇█';
+        const min = Math.min(...values);
+        const max = Math.max(...values);
+        const span = Math.max(1, max - min);
+        return values.map((v) => blocks[Math.round(((v - min) / span) * (blocks.length - 1))]).join('');
+      };
+
+      const seededOffset = (seed, index, range) => {
+        const x = Math.sin(seed * 83 + index * 29) * 10000;
+        return Math.floor((x - Math.floor(x)) * range);
+      };
+
+      const currentLocation = () => locations[locationIndex];
+
+      const generateForecast = () => {
+        const base = new Date();
+        base.setHours(12, 0, 0, 0);
+        const seed = currentLocation().slug.split('').reduce((sum, ch) => sum + ch.charCodeAt(0), 0);
+        const conditions = [
+          { type: 'RAIN', desc: 'Moderate rain' },
+          { type: 'FOG', desc: 'Foggy' },
+          { type: 'CLD', desc: 'Overcast' },
+          { type: 'SNOW', desc: 'Light snow' }
+        ];
+
+        forecast = Array.from({ length: 7 }, (_, i) => {
+          const date = new Date(base);
+          date.setDate(base.getDate() + i);
+          const condition = conditions[(i + seed) % conditions.length];
+          const low = (seededOffset(seed, i, 32) - 10) / 2;
+          const rise = 2.2 + seededOffset(seed, i + 11, 62) / 10;
+          const high = low + rise;
+          const rain = 7 + seededOffset(seed, i + 21, 80);
+          return {
+            date,
+            label: dateFmt.format(date),
+            type: condition.type,
+            desc: condition.desc,
+            low,
+            high,
+            range: `${low.toFixed(1)}..${high.toFixed(1)}C`,
+            rain
+          };
+        });
+
+        selectedDay = Math.min(selectedDay, forecast.length - 1);
+      };
+
+      const updateClock = () => {
+        const now = new Date();
+        const time = now.toLocaleTimeString('en-US', {
+          hour: '2-digit',
+          minute: '2-digit',
+          second: '2-digit',
+          hour12: true
+        });
+        const city = currentLocation();
+        header.textContent = `weathertui :: ${time} :: ${city.label}`;
+        windowTitle.textContent = `weathertui ${city.slug}`;
+      };
+
+      const render = () => {
+        const selected = forecast[selectedDay];
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+        const current = new Date(selected.date);
+        current.setHours(0, 0, 0, 0);
+        const todayTag = current.getTime() === today.getTime() ? ' (Today)' : '';
+
+        const detailRows = [
+          `  Day           ${selected.type}  ${selected.label}${todayTag}`,
+          `  Condition     ${selected.desc}`,
+          `  Temp range    ${selected.low.toFixed(1)}C -> ${selected.high.toFixed(1)}C`,
+          `  Rain chance   ${selected.rain}% ${rainfallBar(selected.rain, 11)}`
+        ];
+
+        const rows = [];
+        rows.push({ text: `${boxTop(LEFT_WIDTH)}${GAP}${boxTop(RIGHT_WIDTH)}` });
+        rows.push({ text: `${boxMid(LEFT_WIDTH, '   DAY          TYPE  RANGE (C)       RAIN')}${GAP}${boxMid(RIGHT_WIDTH, '   FIELD         VALUE')}`, className: 'accent' });
+        rows.push({ text: `${boxMid(LEFT_WIDTH, '   ------------ ----- --------------- -----')}${GAP}${boxMid(RIGHT_WIDTH, '   ------------- --------------------------------')}`, className: 'muted' });
+
+        forecast.forEach((day, i) => {
+          const marker = i === selectedDay ? '>' : ' ';
+          const left = ` ${marker} ${padRight(day.label, 11)} ${padRight(day.type, 4)} ${padRight(day.range, 14)} ${String(day.rain).padStart(2)}%`;
+          const right = detailRows[i] || '';
+          rows.push({
+            left: boxMid(LEFT_WIDTH, left),
+            right: boxMid(RIGHT_WIDTH, right),
+            leftClass: i === selectedDay ? 'active' : '',
+            rightClass: i === 0 ? 'yellow' : ''
+          });
+        });
+
+        rows.push({ text: `${boxMid(LEFT_WIDTH, ' j/k or arrows to select day')}${GAP}${boxMid(RIGHT_WIDTH, '')}`, className: 'muted' });
+        rows.push({ text: `${boxBottom(LEFT_WIDTH)}${GAP}${boxBottom(RIGHT_WIDTH)}` });
+        rows.push({ text: `${LEFT_PAD}${titledTop(RIGHT_WIDTH, 'TRENDS')}`, className: 'accent' });
+
+        const highs = forecast.map((d) => Math.round(d.high));
+        rows.push({ text: `${LEFT_PAD}${boxMid(RIGHT_WIDTH, ` High temp: ${sparkline(highs)}  (${highs.join(' ')})`)}` });
+
+        forecast.forEach((day) => {
+          const trend = `${'█'.repeat(Math.max(1, Math.round(day.rain / 8)))}${'.'.repeat(Math.max(0, 11 - Math.round(day.rain / 8)))}`;
+          rows.push({ text: `${LEFT_PAD}${boxMid(RIGHT_WIDTH, ` ${day.label}  ${trend} ${String(day.rain).padStart(2)}%`)}`, className: 'blue' });
+        });
+
+        rows.push({ text: `${LEFT_PAD}${boxBottom(RIGHT_WIDTH)}` });
+
+        tuiLines.replaceChildren(
+          ...rows.map((row) => {
+            const el = document.createElement('div');
+            el.className = `line${row.className ? ` ${row.className}` : ''}`;
+
+            if (row.left && row.right) {
+              const leftPart = document.createElement('span');
+              leftPart.className = row.leftClass || '';
+              leftPart.innerHTML = paintBorders(row.left);
+              el.append(leftPart, document.createTextNode(GAP));
+
+              const rightPart = document.createElement('span');
+              rightPart.className = row.rightClass || '';
+              rightPart.innerHTML = paintBorders(row.right);
+              el.append(rightPart);
+              return el;
+            }
+
+            el.innerHTML = paintBorders(row.text);
+            return el;
+          })
+        );
+      };
+
+      const moveSelection = (direction) => {
+        selectedDay = (selectedDay + direction + forecast.length) % forecast.length;
+        render();
+      };
+
+      const cycleLocation = () => {
+        locationIndex = (locationIndex + 1) % locations.length;
+        generateForecast();
+        updateClock();
+        render();
+      };
+
+      const refreshForecast = () => {
+        generateForecast();
+        render();
+      };
+
+      window.addEventListener('keydown', (event) => {
+        if (event.key === 'ArrowDown' || event.key === 'j' || event.key === 'J') {
+          event.preventDefault();
+          moveSelection(1);
+        } else if (event.key === 'ArrowUp' || event.key === 'k' || event.key === 'K') {
+          event.preventDefault();
+          moveSelection(-1);
+        } else if (event.key === 'l' || event.key === 'L') {
+          event.preventDefault();
+          cycleLocation();
+        } else if (event.key === 'r' || event.key === 'R') {
+          event.preventDefault();
+          refreshForecast();
+        }
+      });
+
+      generateForecast();
+      updateClock();
+      render();
+      setInterval(updateClock, 1000);
+    </script>
+  </body>
+</html>
